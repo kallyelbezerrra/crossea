@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crossea - Viva a Missão</title>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Fragment+Mono&family=Abel&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET ===== */
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;background:#0a1a2e;overflow-x:hidden;position:relative}
+
+    /* ===== HEADER COM ANIMAÇÃO ===== */
+    header{
+      position:fixed;top:0;left:0;width:100%;height:65px;
+      background:#FFFFFF;border-bottom:1px solid #000000;
+      box-shadow:0 5px 60px rgba(0,0,0,.25);
+      display:flex;justify-content:space-between;align-items:center;
+      padding:0 31px;z-index:1000;
+      transition:transform .3s ease;
+    }
+    header.hide{transform:translateY(-100%)}
+    .logo{font-family:'Fragment Mono',monospace;font-size:23px;letter-spacing:.15em;color:#000;text-decoration:none;cursor:default}
+    .nav-links{display:flex;align-items:center;gap:80px}
+    .nav-links a{font-family:'Fragment Mono',monospace;font-size:23px;letter-spacing:.05em;color:#000;text-decoration:none;transition:color .3s}
+    .nav-links a:hover{color:#4EB4FC}
+    .login-btn{width:184px;height:37px;background:rgba(56,171,251,.55);border:1px solid #000;color:#FFFFFF;font-family:'Fragment Mono',monospace;font-size:23px;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .3s,transform .2s}
+    .login-btn:hover{background:#4EB4FC;transform:scale(1.05)}
+
+    /* ===== HERO SECTION (REFEITO) ===== */
+    .hero{
+      position:relative;
+      height:900px;
+      margin-top:65px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 100px;
+      overflow:hidden;
+    }
+    .hero-images{
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      z-index:2;
+    }
+    .hero-img{
+      width:320px;
+      height:320px;
+      background-size:cover;
+      background-position:center;
+      border-radius:16px;
+      box-shadow:0 8px 40px rgba(0,0,0,.3);
+      border:1px solid #80E4EF;
+      opacity:0;
+      transform:translateX(-100px);
+      transition:all .8s ease-out;
+    }
+    .hero-img.animate{opacity:1;transform:translateX(0)}
+    .hero-img:nth-child(2){transition-delay:.2s}
+    .hero-img:nth-child(3){transition-delay:.4s}
+    .hero-content{
+      max-width:600px;
+      color:#FFFFFF;
+      z-index:2;
+      opacity:0;
+      transform:translateX(100px);
+      transition:all .8s ease-out .3s;
+    }
+    .hero-content.animate{opacity:1;transform:translateX(0)}
+    .hero-title{
+      font-family:'Exo 2',sans-serif;
+      font-weight:500;
+      font-size:76px;
+      line-height:82px;
+      letter-spacing:.11em;
+      margin-bottom:30px;
+    }
+    .hero-text{
+      font-family:'Exo 2',sans-serif;
+      font-size:25px;
+      line-height:35px;
+      letter-spacing:.11em;
+      margin-bottom:40px;
+    }
+    .cta-btn{
+      width:196px;
+      height:52px;
+      background:#4EB4FC;
+      border:1px solid #FFFFFF;
+      box-shadow:4px 8px 30px rgba(0,0,0,.25);
+      font-family:'Abel',sans-serif;
+      font-size:24px;
+      color:#FFFFFF;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-decoration:none;
+      transition:background .3s,transform .2s,box-shadow .3s;
+    }
+    .cta-btn:hover{background:#3A9BE0;transform:scale(1.05);box-shadow:6px 10px 40px rgba(78,180,252,.5)}
+
+    /* ===== LINHA PRETA FINA ===== */
+    .divider{width:100%;height:1px;background:#000000;margin:0 auto}
+
+    /* ===== SECTION 1 - DESTAQUES ===== */
+    .destaques{padding:60px 0 40px}
+    .destaques-title{
+      text-align:center;
+      font-family:'Exo 2',sans-serif;
+      font-weight:700;
+      font-size:40px;
+      color:#FFFFFF;
+      letter-spacing:.11em;
+      margin-bottom:30px;
+      opacity:0;
+      transform:translateY(30px);
+      transition:all .6s ease-out;
+    }
+    .destaques-title.animate{opacity:1;transform:translateY(0)}
+
+    .carousel-container{
+      position:relative;
+      width:1200px;
+      height:400px;
+      margin:0 auto 40px;
+      overflow:hidden;
+      border-radius:16px;
+      opacity:0;
+      transform:scale(.95);
+      transition:all .8s ease-out;
+    }
+    .carousel-container.animate{opacity:1;transform:scale(1)}
+
+    .carousel{display:flex;width:100%;height:100%;transition:transform .6s ease}
+    .carousel-card{
+      min-width:100%;height:100%;position:relative;background-size:cover;background-position:center;
+      display:flex;flex-direction:column;justify-content:space-between;padding:20px;color:#FFFFFF;
+      opacity:0;transform:scale(.9);transition:all .6s ease-out;
+    }
+    .carousel-card.active{opacity:1;transform:scale(1)}
+    .card-title{font-family:'Exo 2',sans-serif;font-weight:700;font-size:36px;letter-spacing:.11em;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+    .card-btn{
+      align-self:flex-end;width:120px;height:36px;background:rgba(78,180,252,.6);border:1px solid #FFFFFF;
+      font-family:'Franklin Gothic Book',sans-serif;font-size:20px;color:#FFFFFF;
+      display:flex;align-items:center;justify-content:center;text-decoration:none;
+      transition:background .3s,transform .2s,box-shadow .3s;
+    }
+    .card-btn:hover{background:#4EB4FC;transform:scale(1.05);box-shadow:0 4px 20px rgba(78,180,252,.6)}
+
+    .carousel-arrow{
+      position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;
+      background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;
+      color:#FFFFFF;font-size:28px;cursor:pointer;z-index:10;transition:all .3s;
+    }
+    .carousel-arrow:hover{background:rgba(0,0,0,.8);transform:translateY(-50%) scale(1.1)}
+    .prev{left:20px}.next{right:20px}
+
+    .content-grid{
+      display:flex;gap:20px;width:1200px;margin:0 auto;align-items:flex-start;
+    }
+    .tamandare-card{
+      width:600px;height:600px;background:url('tamandare.jpeg') center/cover;
+      border-radius:16px;position:relative;overflow:hidden;
+      opacity:0;transform:translateY(50px);transition:all .8s ease-out .2s;
+    }
+    .tamandare-card.animate{opacity:1;transform:translateY(0)}
+    .tamandare-title{position:absolute;left:20px;top:20px;font-family:'Exo 2',sans-serif;font-weight:700;font-size:36px;color:#FFFFFF;letter-spacing:.11em;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+    .tamandare-btn{
+      position:absolute;right:20px;bottom:20px;width:120px;height:36px;background:rgba(78,180,252,.6);
+      border:1px solid #FFFFFF;font-family:'Franklin Gothic Book',sans-serif;font-size:20px;color:#FFFFFF;
+      display:flex;align-items:center;justify-content:center;text-decoration:none;
+      transition:background .3s,transform .2s,box-shadow .3s;
+    }
+    .tamandare-btn:hover{background:#4EB4FC;transform:scale(1.05);box-shadow:0 4px 20px rgba(78,180,252,.6)}
+
+    .missions-stack{
+      display:flex;flex-direction:column;gap:20px;width:580px;
+    }
+    .mission-item{
+      display:flex;height:290px;background:#4EB4FC;border-radius:12px;overflow:hidden;
+      opacity:0;transform:translateY(40px);transition:all .7s ease-out;
+    }
+    .mission-item:nth-child(1){transition-delay:.3s}
+    .mission-item:nth-child(2){transition-delay:.5s}
+    .mission-item.animate{opacity:1;transform:translateY(0)}
+    .mission-text{width:50%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:#FFFFFF}
+    .mission-title{font-family:'Exo 2',sans-serif;font-weight:700;font-size:28px;letter-spacing:.08em}
+    .mission-btn{
+      width:100px;height:32px;background:rgba(255,255,255,.3);border:1px solid #FFFFFF;font-size:18px;
+      display:flex;align-items:center;justify-content:center;text-decoration:none;
+      transition:background .3s,box-shadow .3s;
+    }
+    .mission-btn:hover{background:rgba(255,255,255,.5);box-shadow:0 2px 10px rgba(255,255,255,.3)}
+    .mission-img{width:50%;background-size:cover;background-position:center}
+
+    /* ===== SECTION 2 - DOAÇÕES ===== */
+    .doacoes{padding:80px 0 60px;background:#0a1a2e}
+    .doacoes-title{
+      text-align:center;font-family:'Exo 2',sans-serif;font-weight:700;font-size:67px;line-height:75px;
+      letter-spacing:-0.02em;color:#FFFFFF;margin-bottom:40px;
+      opacity:0;transform:translateY(30px);transition:all .6s ease-out;
+    }
+    .doacoes-title.animate{opacity:1;transform:translateY(0)}
+
+    .doacoes-card{
+      display:flex;width:1200px;height:400px;margin:0 auto 60px;border-radius:16px;overflow:hidden;
+      box-shadow:0 8px 80px rgba(0,0,0,.4);opacity:0;transform:scale(.95);transition:all .8s ease-out;
+    }
+    .doacoes-card.animate{opacity:1;transform:scale(1)}
+    .doacoes-left{width:50%;background:#4EB4FC;padding:40px;display:flex;flex-direction:column;justify-content:space-between;color:#FFFFFF}
+    .doacoes-left h3{font-family:'Exo 2',sans-serif;font-weight:700;font-size:48px;line-height:56px;letter-spacing:-0.02em}
+    .doacoes-btn{
+      align-self:flex-start;width:140px;height:40px;background:rgba(255,255,255,.2);border:1px solid #FFFFFF;
+      border-radius:8px;font-family:'Franklin Gothic Book',sans-serif;font-size:18px;color:#FFFFFF;
+      display:flex;align-items:center;justify-content:center;text-decoration:none;
+      transition:all .3s ease;
+    }
+    .doacoes-btn:hover{background:#FFFFFF;color:#4EB4FC;transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+    .doacoes-right{width:50%;background:linear-gradient(135deg, rgba(15,42,69,0.8), rgba(30,60,95,0.9)), url('sangue.jpeg');background-size:cover;background-position:center;filter:brightness(1.1) contrast(1.1)}
+
+    .projetos-grid{
+      display:grid;grid-template-columns:repeat(4, 1fr);gap:20px;width:1200px;margin:0 auto;
+    }
+    .projeto-card{
+      position:relative;width:281px;height:400px;border-radius:16px;overflow:hidden;
+      box-shadow:0 4px 60px rgba(0,0,0,.25);background-size:cover;background-position:center;
+      display:flex;align-items:flex-end;justify-content:center;
+      opacity:0;transform:translateY(50px);transition:all .7s ease-out;
+    }
+    .projeto-card:nth-child(1){transition-delay:.1s}
+    .projeto-card:nth-child(2){transition-delay:.2s}
+    .projeto-card:nth-child(3){transition-delay:.3s}
+    .projeto-card:nth-child(4){transition-delay:.4s}
+    .projeto-card.animate{opacity:1;transform:translateY(0)}
+    .projeto-blur{position:absolute;top:0;left:0;width:100%;height:100%;background:inherit;filter:blur(1px);z-index:1}
+    .projeto-content{position:relative;z-index:2;width:90%;text-align:center;margin-bottom:30px;color:#FFFFFF}
+    .projeto-title{font-family:'Estedad-VF',sans-serif;font-weight:700;font-size:22px;line-height:28px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+
+    /* ===== SECTION 3 - QUEM SOMOS ===== */
+    .quemsomos{
+      padding:100px 0 80px;
+      background:linear-gradient(180deg, #0a1a2e 0%, #0f2a45 100%);
+    }
+    .quemsomos-container{
+      display:flex;
+      width:1200px;
+      margin:0 auto;
+      gap:60px;
+      align-items:flex-start;
+    }
+    .quemsomos-img{
+      width:480px;
+      height:600px;
+      background:url('quem-somos.jpg') center/cover;
+      border-radius:16px;
+      box-shadow:0 8px 60px rgba(0,0,0,.3);
+      opacity:0;transform:translateX(-60px);transition:all .8s ease-out;
+    }
+    .quemsomos-img.animate{opacity:1;transform:translateX(0)}
+    .quemsomos-content{
+      flex:1;
+      color:#FFFFFF;
+    }
+    .quemsomos-title{
+      font-family:'Exo 2',sans-serif;
+      font-weight:700;
+      font-size:56px;
+      line-height:64px;
+      letter-spacing:-0.02em;
+      margin-bottom:30px;
+      opacity:0;transform:translateY(30px);transition:all .6s ease-out;
+    }
+    .quemsomos-title.animate{opacity:1;transform:translateY(0)}
+    .quemsomos-text{
+      font-family:'Inter',sans-serif;
+      font-size:18px;
+      line-height:28px;
+      margin-bottom:20px;
+      opacity:0.9;
+      opacity:0;transform:translateY(20px);transition:all .6s ease-out;
+    }
+    .quemsomos-text.animate{opacity:0.9;transform:translateY(0)}
+    .quemsomos-text:nth-of-type(1){transition-delay:.1s}
+    .quemsomos-text:nth-of-type(2){transition-delay:.2s}
+    .quemsomos-text:nth-of-type(3){transition-delay:.3s}
+
+    .stats-grid{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:30px;
+      margin-top:50px;
+    }
+    .stat-card{
+      text-align:center;
+      padding:20px;
+      background:rgba(255,255,255,.05);
+      border-radius:12px;
+      backdrop-filter:blur(5px);
+      opacity:0;transform:scale(.9);transition:all .6s ease-out;
+    }
+    .stat-card.animate{opacity:1;transform:scale(1)}
+    .stat-card:nth-child(1){transition-delay:.1s}
+    .stat-card:nth-child(2){transition-delay:.2s}
+    .stat-card:nth-child(3){transition-delay:.3s}
+    .stat-card:nth-child(4){transition-delay:.4s}
+    .stat-number{
+      font-family:'Exo 2',sans-serif;
+      font-weight:700;
+      font-size:48px;
+      color:#4EB4FC;
+      margin-bottom:8px;
+    }
+    .stat-label{
+      font-size:16px;
+      color:#CCCCCC;
+      letter-spacing:0.05em;
+    }
+
+    /* ===== SECTION 4 - IDENTIDADE + FAMÍLIA ===== */
+    .section4{
+      position:relative;
+      background:#FFFFFF;
+      padding:120px 0 100px;
+      overflow:hidden;
+    }
+    .diagonal-bg{
+      position:absolute;
+      top:0;left:0;width:100%;height:100%;
+      background:linear-gradient(135deg, #FFFFFF 60%, #0f2a45 60%);
+      z-index:0;
+    }
+    .identidade-container{
+      position:relative;
+      width:1200px;
+      margin:0 auto 120px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      z-index:1;
+      opacity:0;transform:translateY(50px);transition:all .8s ease-out;
+    }
+    .identidade-container.animate{opacity:1;transform:translateY(0)}
+    .identidade-left{width:500px;color:#000000}
+    .identidade-title{
+      font-family:'Exo 2',sans-serif;
+      font-weight:700;
+      font-size:48px;
+      line-height:56px;
+      margin-bottom:20px;
+    }
+    .identidade-text{font-size:18px;line-height:28px;margin-bottom:40px}
+    .app-container{display:flex;align-items:center;gap:20px;margin-bottom:30px}
+    .app-logo{width:80px;height:80px;background:url('app-logo.png') center/cover;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+    .app-text{flex:1}
+    .app-title{font-family:'Exo 2',sans-serif;font-weight:700;font-size:24px;color:#0a1a2e;margin-bottom:8px}
+    .app-desc{font-size:16px;color:#333333}
+    .baixe-btn{
+      width:140px;height:44px;background:#4EB4FC;color:#FFFFFF;border:none;border-radius:8px;
+      font-family:'Franklin Gothic Book',sans-serif;font-size:18px;cursor:pointer;
+      transition:all .3s;
+    }
+    .baixe-btn:hover{background:#3A9BE0;transform:translateY(-2px);box-shadow:0 6px 20px rgba(78,180,252,.4)}
+    .livros-stack{display:flex;gap:-20px}
+    .livro{
+      width:180px;height:260px;background-size:cover;background-position:center;
+      border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);transform:rotate(-5deg);
+      opacity:0;transform:rotate(-5deg) translateY(30px);transition:all .7s ease-out;
+    }
+    .livro.animate{opacity:1;transform:rotate(-5deg) translateY(0)}
+    .livro:nth-child(2){transform:rotate(0deg);margin-top:30px;transition-delay:.2s}
+    .livro:nth-child(3){transform:rotate(5deg);margin-top:60px;transition-delay:.4s}
+
+    .familia-container{position:relative;width:1200px;margin:0 auto;z-index:1}
+    .familia-title{
+      font-family:'Exo 2',sans-serif;font-weight:700;font-size:48px;color:#000000;
+      margin-bottom:40px;text-align:center;
+      opacity:0;transform:translateY(30px);transition:all .6s ease-out;
+    }
+    .familia-title.animate{opacity:1;transform:translateY(0)}
+    .familia-grid{
+      display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:180px;gap:15px;width:100%;
+    }
+    .familia-img{
+      background-size:cover;background-position:center;border-radius:12px;
+      box-shadow:0 4px 20px rgba(0,0,0,.1);
+      opacity:0;transform:scale(.9);transition:all .6s ease-out;
+    }
+    .familia-img.animate{opacity:1;transform:scale(1)}
+    .familia-img.wide{grid-column:span 2}
+    .familia-img.tall{grid-row:span 2}
+    .familia-img.big{grid-column:span 2; grid-row:span 2}
+
+    /* ===== FOOTER (COMPLETO) ===== */
+    .footer{
+      background:linear-gradient(90deg, #4EB4FC 0%, #0f2a45 100%);
+      padding:80px 100px 60px;
+      color:#FFFFFF;
+      opacity:0;transform:translateY(50px);transition:all .8s ease-out;
+    }
+    .footer.animate{opacity:1;transform:translateY(0)}
+    .footer-container{
+      display:grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+      gap:40px;
+      max-width:1400px;
+      margin:0 auto;
+    }
+    .footer-column h4{
+      font-family:'Exo 2',sans-serif;
+      font-weight:700;
+      font-size:18px;
+      margin-bottom:20px;
+      letter-spacing:0.05em;
+    }
+    .footer-column ul{list-style:none}
+    .footer-column ul li{margin-bottom:12px}
+    .footer-column ul li a{
+      color:rgba(255,255,255,.8);
+      text-decoration:none;
+      font-size:15px;
+      transition:color .3s;
+    }
+    .footer-column ul li a:hover{color:#FFFFFF}
+    .footer-about p{
+      font-size:14px;
+      line-height:22px;
+      opacity:0.9;
+      margin-bottom:20px;
+    }
+    .social-icons{
+      display:flex;
+      gap:15px;
+    }
+    .social-icon{
+      width:36px;
+      height:36px;
+      background:rgba(255,255,255,.15);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:background .3s;
+    }
+    .social-icon:hover{background:rgba(255,255,255,.3)}
+    .contact-form{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-top:15px;
+    }
+    .contact-form input{
+      background:rgba(255,255,255,.15);
+      border:none;
+      border-radius:8px;
+      padding:10px 14px;
+      color:#FFFFFF;
+      font-size:14px;
+      width:180px;
+      outline:none;
+    }
+    .contact-form input::placeholder{color:rgba(255,255,255,.7)}
+    .contact-form button{
+      background:#FFFFFF;
+      color:#0f2a45;
+      border:none;
+      border-radius:8px;
+      width:40px;
+      height:40px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      transition:background .3s;
+    }
+    .contact-form button:hover{background:#4EB4FC;color:#FFFFFF}
+    .footer-bottom{
+      grid-column:1/-1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:50px;
+      padding-top:30px;
+      border-top:1px solid rgba(255,255,255,.2);
+      font-size:14px;
+    }
+    .footer-links-bottom a{
+      color:rgba(255,255,255,.8);
+      text-decoration:none;
+      margin-right:25px;
+      transition:color .3s;
+    }
+    .footer-links-bottom a:hover{color:#FFFFFF}
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="logo">Crossea</div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Quem somos?</a>
+      <a href="#">Missões</a>
+      <a href="#">Doações</a>
+      <a href="#" class="login-btn">Login</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-images">
+      <div class="hero-img" style="background-image:url('hero1.jpg')"></div>
+      <div class="hero-img" style="background-image:url('foto1.jpeg')"></div>
+      <div class="hero-img" style="background-image:url('hero3.jpg')"></div>
+    </div>
+    <div class="hero-content">
+      <h1 class="hero-title">VIVA A MISSÃO TRIP</h1>
+      <p class="hero-text">
+        Sobre missão Sobre missão Sobre missão Sobre missão Sobre missão Sobre missão 
+        Sobre missão Sobre missão Sobre missão Sobre missão Sobre missão Sobre missão
+      </p>
+      <a href="#" class="cta-btn">EIS-ME AQUI</a>
+    </div>
+  </section>
+
+  <!-- LINHA PRETA FINA -->
+  <div class="divider"></div>
+
+  <!-- SECTION 1 - DESTAQUES -->
+  <section class="destaques">
+    <h2 class="destaques-title">DESTAQUES</h2>
+
+    <div class="carousel-container">
+      <div class="carousel" id="carousel">
+        <div class="carousel-card active" style="background-image:url('mission1.jpeg')">
+          <div class="card-title">MISSÃO HAITI</div>
+          <a href="#" class="card-btn">saiba mais</a>
+        </div>
+        <div class="carousel-card" style="background-image:url('mission2.jpeg')">
+          <div class="card-title">MISSÃO ÁFRICA</div>
+          <a href="#" class="card-btn">saiba mais</a>
+        </div>
+        <div class="carousel-card" style="background-image:url('mission3.jpeg')">
+          <div class="card-title">MISSÃO BRASIL</div>
+          <a href="#" class="card-btn">saiba mais</a>
+        </div>
+      </div>
+      <div class="carousel-arrow prev" id="prev">&lt;</div>
+      <div class="carousel-arrow next" id="next">&gt;</div>
+    </div>
+
+    <div class="content-grid">
+      <div class="tamandare-card">
+        <div class="tamandare-title">MISSÃO TAMANDARÉ 3.0</div>
+        <a href="#" class="tamandare-btn">saiba mais</a>
+      </div>
+
+      <div class="missions-stack">
+        <div class="mission-item">
+          <div class="mission-text">
+            <div class="mission-title">MISSÕES INTERNACIONAIS</div>
+            <a href="#" class="mission-btn">Acesse</a>
+          </div>
+          <div class="mission-img" style="background-image:url('internacional.jpeg')"></div>
+        </div>
+        <div class="mission-item">
+          <div class="mission-text">
+            <div class="mission-title">MISSÕES NACIONAIS</div>
+            <a href="#" class="mission-btn">Acesse</a>
+          </div>
+          <div class="mission-img" style="background-image:url('local.jpeg')"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 - DOAÇÕES -->
+  <section class="doacoes">
+    <h2 class="doacoes-title">FAÇA UMA DOAÇÃO:</h2>
+
+    <div class="doacoes-card">
+      <div class="doacoes-left">
+        <h3>FAÇA UMA DOAÇÃO:</h3>
+        <a href="#" class="doacoes-btn">saiba mais</a>
+      </div>
+      <div class="doacoes-right"></div>
+    </div>
+
+    <div class="projetos-grid">
+      <div class="projeto-card" style="background-image:url('sangue.jpeg')">
+        <div class="projeto-blur"></div>
+        <div class="projeto-content">
+          <div class="projeto-title">Doação de sangue SAÍRE - PE</div>
+        </div>
+      </div>
+      <div class="projeto-card" style="background-image:url('orfanato.jpeg')">
+        <div class="projeto-blur"></div>
+        <div class="projeto-content">
+          <div class="projeto-title">Orfanato Menefreda BEZERROS - PE</div>
+        </div>
+      </div>
+      <div class="projeto-card" style="background-image:url('hospital.jpeg')">
+        <div class="projeto-blur"></div>
+        <div class="projeto-content">
+          <div class="projeto-title">Hospital COMECO BEZERROS - PE</div>
+        </div>
+      </div>
+      <div class="projeto-card" style="background-image:url('missionarios.jpeg')">
+        <div class="projeto-blur"></div>
+        <div class="projeto-content">
+          <div class="projeto-title">Bolsas Para Missionarios</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 - QUEM SOMOS -->
+  <section class="quemsomos">
+    <div class="quemsomos-container">
+      <div class="quemsomos-img"></div>
+      <div class="quemsomos-content">
+        <h2 class="quemsomos-title">Quem somos?</h2>
+        <p class="quemsomos-text">
+          Somos uma organização missionária dedicada a levar esperança, amor e transformação através de ações concretas em comunidades carentes no Brasil e no mundo.
+        </p>
+        <p class="quemsomos-text">
+          Desde 2020, já impactamos milhares de vidas com doações, missões, projetos sociais e parcerias com igrejas locais.
+        </p>
+        <p class="quemsomos-text">
+          Nosso foco é formar missionários, equipar líderes e construir pontes entre quem pode ajudar e quem mais precisa.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number">2020</div>
+            <div class="stat-label">ANO DE FUNDAÇÃO</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">150+</div>
+            <div class="stat-label">MISSÕES REALIZADAS</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">60</div>
+            <div class="stat-label">PAÍSES ATINGIDOS</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">4</div>
+            <div class="stat-label">CONTINENTES</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 - IDENTIDADE + FAMÍLIA -->
+  <section class="section4">
+    <div class="diagonal-bg"></div>
+
+    <div class="identidade-container">
+      <div class="identidade-left">
+        <h2 class="identidade-title">IDENTIDADE COLPORTORA.</h2>
+        <p class="identidade-text">
+          Sobre colportagem sobre colportagem sobre colportagem sobre colportagem sobre colportagem.
+        </p>
+
+        <div class="app-container">
+          <div class="app-logo"></div>
+          <div class="app-text">
+            <div class="app-title">App do Colportor</div>
+            <div class="app-desc">Ferramenta completa para o missionário moderno.</div>
+          </div>
+        </div>
+        <button class="baixe-btn">Baixe Já</button>
+      </div>
+
+      <div class="livros-stack">
+        <div class="livro" style="background-image:url('livro1.jpg')"></div>
+        <div class="livro" style="background-image:url('livro2.png')"></div>
+        <div class="livro" style="background-image:url('livro3.png')"></div>
+      </div>
+    </div>
+
+    <div class="familia-container">
+      <h2 class="familia-title">SOMOS UMA FAMÍLIA.</h2>
+      <div class="familia-grid">
+        <div class="familia-img wide" style="background-image:url('fam1.jpg')"></div>
+        <div class="familia-img" style="background-image:url('fam2.jpg')"></div>
+        <div class="familia-img tall" style="background-image:url('fam3.jpeg')"></div>
+        <div class="familia-img" style="background-image:url('fam4.jpeg')"></div>
+        <div class="familia-img" style="background-image:url('fam5.jpeg')"></div>
+        <div class="familia-img big" style="background-image:url('fam6.jpeg')"></div>
+        <div class="familia-img" style="background-image:url('fam7.jpg')"></div>
+        <div class="familia-img wide" style="background-image:url('fam8.jpg')"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-column footer-about">
+        <h4>SOBRE A CROSSEA</h4>
+        <p>
+          Organização missionária fundada em 2020 com o propósito de transformar vidas através de ações sociais, evangelismo e capacitação de líderes.
+        </p>
+        <div class="social-icons">
+          <div class="social-icon">f</div>
+          <div class="social-icon">i</div>
+          <div class="social-icon">y</div>
+          <div class="social-icon">t</div>
+        </div>
+      </div>
+
+      <div class="footer-column">
+        <h4>MISSÕES</h4>
+        <ul>
+          <li><a href="#">Missões Internacionais</a></li>
+          <li><a href="#">Missões Nacionais</a></li>
+          <li><a href="#">Tamandaré 3.0</a></li>
+          <li><a href="#">Próximas Viagens</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>DOAÇÕES</h4>
+        <ul>
+          <li><a href="#">Doação de Sangue</a></li>
+          <li><a href="#">Orfanatos</a></li>
+          <li><a href="#">Hospitais</a></li>
+          <li><a href="#">Bolsas Missionárias</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>CONTATO</h4>
+        <ul>
+          <li><a href="#">contato@crossea.org</a></li>
+          <li><a href="#">+55 (81) 99999-9999</a></li>
+          <li><a href="#">Recife, PE - Brasil</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Contact us ;)</h4>
+        <div class="contact-form">
+          <input type="text" placeholder="Seu e-mail...">
+          <button>→</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-links-bottom">
+        <a href="#">Cookies Settings</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms and Conditions</a>
+      </div>
+      <div>© Crossea. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    // === CARROSSEL ===
+    const carousel = document.getElementById('carousel');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const cards = document.querySelectorAll('.carousel-card');
+    let index = 0;
+    const total = cards.length;
+
+    function showSlide(i) {
+      index = (i + total) % total;
+      carousel.style.transform = `translateX(${-index * 100}%)`;
+      cards.forEach((card, idx) => {
+        card.classList.toggle('active', idx === index);
+      });
+    }
+
+    next.addEventListener('click', () => showSlide(index + 1));
+    prev.addEventListener('click', () => showSlide(index - 1));
+    setInterval(() => showSlide(index + 1), 5000);
+
+    // === HEADER HIDE/SHOW ===
+    let lastScroll = 0;
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+      if (currentScroll > lastScroll && currentScroll > 100) {
+        header.classList.add('hide');
+      } else {
+        header.classList.remove('hide');
+      }
+      lastScroll = currentScroll;
+    });
+
+    // === ANIMAÇÃO AO SCROLL ===
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: "0px 0px -50px 0px"
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate');
+          // Para elementos com filhos animados individualmente
+          if (entry.target.querySelectorAll) {
+            const children = entry.target.querySelectorAll('.hero-img, .quemsomos-text, .stat-card, .projeto-card, .mission-item, .livro, .familia-img');
+            children.forEach((child, idx) => {
+              setTimeout(() => child.classList.add('animate'), idx * 100);
+            });
+          }
+        }
+      });
+    }, observerOptions);
+
+    // Observar todos os elementos com animação
+    document.querySelectorAll('.hero-img, .hero-content, .destaques-title, .carousel-container, .tamandare-card, .mission-item, .doacoes-title, .doacoes-card, .projeto-card, .quemsomos-img, .quemsomos-title, .quemsomos-text, .stat-card, .identidade-container, .livro, .familia-title, .familia-img, .footer').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Carrossel card ativo inicial
+    showSlide(0);
+  </script>
+
+</body>
+</html>
